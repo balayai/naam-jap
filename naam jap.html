@@ -1,0 +1,1921 @@
+<!doctype html>
+<html lang="gu" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F1E6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Likhit Naam Jap">
+<meta name="description" content="Likhit Naam Jap — a calm, tactile, written japa app.">
+<title>Likhit Naam Jap</title>
+<style>
+:root {
+  --bg: #F7F1E6;
+  --bg2: #F1E7D6;
+  --surface: #FFFCF6;
+  --surface2: #F6EEDF;
+  --line: rgba(150, 116, 60, 0.18);
+  --line-strong: rgba(150, 116, 60, 0.32);
+  --text: #2C2521;
+  --dim: #837766;
+  --accent: #C1731E;
+  --accent2: #8A3A2B;
+  --gold: #B08426;
+  --gold-soft: rgba(176, 132, 38, 0.14);
+  --ring-bg: rgba(150, 116, 60, 0.16);
+  --shadow: 0 10px 30px rgba(96, 68, 24, 0.10);
+  --shadow-sm: 0 4px 14px rgba(96, 68, 24, 0.08);
+  --radius: 22px;
+  --radius-sm: 14px;
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Times New Roman', serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Gujarati', 'Noto Sans Devanagari', sans-serif;
+  --font-indic: 'Noto Sans Gujarati', 'Noto Sans Devanagari', 'Noto Serif Devanagari', 'Noto Sans', system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #14110F;
+  --bg2: #1B1713;
+  --surface: #1E1915;
+  --surface2: #262019;
+  --line: rgba(216, 179, 74, 0.16);
+  --line-strong: rgba(216, 179, 74, 0.30);
+  --text: #F0E9DE;
+  --dim: #A99C8B;
+  --accent: #E0A348;
+  --accent2: #E7C98C;
+  --gold: #D8B34A;
+  --gold-soft: rgba(216, 179, 74, 0.12);
+  --ring-bg: rgba(216, 179, 74, 0.18);
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+input { font-family: inherit; }
+.muted { color: var(--dim); }
+.small { font-size: 13px; }
+
+/* devotional backdrop */
+#app { position: relative; min-height: 100%; }
+.mandala {
+  position: fixed; top: -18vh; left: 50%; transform: translateX(-50%);
+  width: 120vw; max-width: 720px; height: auto; opacity: 0.05;
+  pointer-events: none; z-index: 0; color: var(--gold);
+}
+[data-theme="dark"] .mandala { opacity: 0.07; }
+
+/* screens */
+.screen {
+  display: none; position: relative; z-index: 1;
+  padding: 22px 20px calc(96px + env(safe-area-inset-bottom, 0px));
+  max-width: 560px; margin: 0 auto;
+  min-height: 100vh;
+}
+.screen.active { display: block; animation: fadeUp .34s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Home ---------- */
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+.brand { font-family: var(--font-serif); font-size: 20px; font-weight: 600; letter-spacing: .2px; }
+.brand-sub { font-size: 12.5px; color: var(--dim); margin-top: 2px; }
+.home-date { font-size: 13px; color: var(--dim); text-align: right; margin-top: 3px; }
+
+.hero { display: flex; flex-direction: column; align-items: center; margin: 26px 0 18px; }
+.ring-wrap { position: relative; width: 264px; height: 264px; display: grid; place-items: center; }
+.ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--ring-bg); stroke-width: 8; }
+.ring-prog {
+  fill: none; stroke: url(#goldGrad); stroke-width: 8; stroke-linecap: round;
+  transition: stroke-dashoffset .8s cubic-bezier(.4,0,.2,1);
+}
+.ring-inner { text-align: center; z-index: 1; }
+.ring-count { font-family: var(--font-serif); font-size: 62px; font-weight: 600; line-height: 1; }
+.ring-goal { font-size: 13px; color: var(--dim); margin-top: 8px; letter-spacing: .4px; }
+.ring-name {
+  font-family: var(--font-indic); font-size: 25px; color: var(--accent2); margin-top: 10px;
+  min-height: 32px; max-width: 200px; margin-left: auto; margin-right: auto; line-height: 1.15;
+  overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+[data-theme="dark"] .ring-name { color: var(--accent2); }
+.ring-round { font-size: 11.5px; color: var(--dim); letter-spacing: 1.2px; text-transform: uppercase; margin-top: 7px; }
+
+.begin-btn {
+  margin-top: 22px; padding: 15px 40px; border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; font-size: 17px; font-weight: 600; letter-spacing: .3px;
+  box-shadow: 0 8px 22px rgba(138, 58, 43, 0.32);
+  transition: transform .12s ease, box-shadow .2s ease;
+}
+.begin-btn:active { transform: scale(.96); box-shadow: 0 4px 12px rgba(138, 58, 43, 0.3); }
+[data-theme="dark"] .begin-btn { color: #1A140D; box-shadow: 0 8px 22px rgba(224,163,72,0.24); }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 26px; }
+.stat {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 14px 10px; text-align: center; box-shadow: var(--shadow-sm);
+}
+.stat b { display: block; font-family: var(--font-serif); font-size: 24px; font-weight: 600; }
+.stat span { font-size: 11.5px; color: var(--dim); letter-spacing: .3px; }
+
+/* ---------- bottom nav ---------- */
+.nav {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  width: min(520px, calc(100% - 32px));
+  display: flex; gap: 4px; padding: 6px;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+  z-index: 20;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 9px 4px; border-radius: 14px; color: var(--dim); font-size: 11px; letter-spacing: .2px;
+  transition: background .2s, color .2s;
+}
+.nav-btn svg { width: 22px; height: 22px; }
+.nav-btn.active { color: var(--accent); background: var(--gold-soft); }
+
+/* ---------- generic card ---------- */
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+}
+.card-title {
+  font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 12px;
+}
+.page-title { font-family: var(--font-serif); font-size: 27px; font-weight: 600; margin: 6px 0 16px; }
+
+/* settings rows */
+.set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 0; border-bottom: 1px solid var(--line);
+}
+.set-row:last-child { border-bottom: none; }
+.set-row.col { flex-direction: column; align-items: stretch; gap: 9px; }
+.set-row.has-hint { flex-direction: column; align-items: stretch; gap: 8px; }
+.row-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.set-row:not(.has-hint) > .row-line { flex: 1; }
+.set-label { font-size: 14px; }
+.hint { margin: 0; line-height: 1.45; }
+
+.seg { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 13px; flex-wrap: wrap; }
+.seg-btn {
+  flex: 1; min-width: 56px; padding: 8px 12px; border-radius: 10px; font-size: 13.5px;
+  color: var(--dim); transition: background .2s, color .2s; white-space: nowrap;
+}
+.seg-btn.on { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: var(--shadow-sm); }
+[data-theme="dark"] .seg-btn.on { background: var(--gold-soft); }
+
+.switch {
+  width: 50px; height: 30px; border-radius: 999px; background: var(--ring-bg);
+  position: relative; transition: background .22s; flex: none;
+}
+.switch i {
+  position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--surface); box-shadow: 0 2px 6px rgba(0,0,0,.18); transition: transform .22s;
+}
+.switch.on { background: var(--accent); }
+.switch.on i { transform: translateX(20px); }
+
+.range { width: 100%; accent-color: var(--accent); }
+
+.pill-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+  border-radius: 12px; background: var(--surface2); font-family: var(--font-indic);
+  font-size: 16px; color: var(--text);
+}
+.ghost-btn {
+  padding: 12px; border-radius: 12px; border: 1px dashed var(--line-strong);
+  color: var(--accent); font-size: 14.5px; font-weight: 600; width: 100%; margin-top: 6px;
+}
+.ghost-btn.danger { color: #C0392B; border-color: rgba(192,57,43,.35); }
+.primary-btn {
+  padding: 13px 22px; border-radius: 13px; color: #fff; font-size: 15px; font-weight: 600;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+[data-theme="dark"] .primary-btn { color: #1A140D; }
+.icon-btn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--dim); }
+.text-input {
+  width: 100%; padding: 13px 14px; border-radius: 12px; font-size: 16px;
+  border: 1px solid var(--line-strong); background: var(--surface2); color: var(--text);
+}
+.about { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.about-title { font-family: var(--font-serif); font-size: 17px; margin-bottom: 3px; }
+
+/* ---------- Progress ---------- */
+.big-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.big-stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 10px; text-align: center; }
+.big-stat b { display: block; font-family: var(--font-serif); font-size: 22px; }
+.big-stat span { font-size: 11px; color: var(--dim); }
+.heatmap { display: flex; gap: 4px; }
+.hm-col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.hm-cell { width: 100%; aspect-ratio: 1; height: auto; border-radius: 4px; background: var(--ring-bg); }
+.hm-cell.hm-empty { background: transparent; }
+.hm-cell[data-lvl="0"] { background: var(--ring-bg); }
+.hm-cell[data-lvl="1"] { background: color-mix(in srgb, var(--accent) 30%, var(--ring-bg)); }
+.hm-cell[data-lvl="2"] { background: color-mix(in srgb, var(--accent) 55%, var(--ring-bg)); }
+.hm-cell[data-lvl="3"] { background: color-mix(in srgb, var(--accent) 78%, var(--ring-bg)); }
+.hm-cell[data-lvl="4"] { background: var(--accent); }
+.bn-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+.bn-name { font-family: var(--font-indic); width: 84px; font-size: 16px; }
+.bn-bar { flex: 1; height: 8px; border-radius: 999px; background: var(--ring-bg); overflow: hidden; }
+.bn-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.bn-num { font-size: 13px; color: var(--dim); width: 44px; text-align: right; }
+.mala-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.mala-row:last-child { border-bottom: none; }
+.mala-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.mala-name { font-family: var(--font-indic); font-size: 17px; }
+.mala-meta { font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; text-align: right; }
+.mala-sub { font-size: 11.5px; color: var(--gold); margin-top: 3px; letter-spacing: .3px; }
+
+.verse {
+  margin-top: 34px; text-align: center; font-family: var(--font-indic);
+  font-size: 17px; color: var(--gold); letter-spacing: .6px; opacity: .9;
+}
+.verse::before { content: ''; display: block; width: 42px; height: 1px; background: var(--line-strong); margin: 0 auto 14px; }
+
+/* ---------- Write screen ---------- */
+#screen-write {
+  padding: 0; max-width: none; display: none;
+  position: fixed; inset: 0; z-index: 40;
+  background: radial-gradient(120% 80% at 50% 0%, var(--bg2), var(--bg));
+  flex-direction: column;
+}
+#screen-write.active { display: flex; animation: fadeIn .3s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.w-header {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px 6px;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+}
+.w-title { flex: 1; text-align: center; }
+.w-name {
+  font-family: var(--font-indic); font-size: 21px; font-weight: 600; line-height: 1.2;
+  overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.w-lang { font-size: 11.5px; color: var(--dim); letter-spacing: .5px; }
+.w-back { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--dim); }
+.w-name-wrap { cursor: pointer; }
+.card-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 4px 20px; perspective: 1200px; }
+.card-jap {
+  position: relative; width: min(100%, 430px); height: 100%; max-height: 460px; min-height: 0;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 26px; box-shadow: var(--shadow);
+  transform-style: preserve-3d; overflow: hidden;
+  transition: transform .34s cubic-bezier(.3,.7,.3,1);
+}
+.card-jap::after {
+  content: ''; position: absolute; inset: 8px; border-radius: 20px;
+  border: 1px solid var(--gold-soft); pointer-events: none;
+}
+.card-jap.turn { animation: cardTurn .62s cubic-bezier(.4,.1,.2,1) both; }
+@keyframes cardTurn {
+  0% { transform: rotateY(0) scale(1); }
+  45% { transform: rotateY(-14deg) scale(.965); opacity: .55; }
+  100% { transform: rotateY(0) scale(1); opacity: 1; }
+}
+.card-jap.flash { box-shadow: 0 0 0 2px var(--gold-soft), var(--shadow); }
+#card-flash {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(60% 60% at 50% 50%, var(--gold-soft), transparent 70%);
+  transition: opacity .3s;
+}
+#card-flash.on { opacity: 1; }
+.auto-line {
+  position: absolute; left: 0; bottom: 0; height: 3px; width: 0; opacity: 0;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  border-radius: 0 3px 3px 0; pointer-events: none; z-index: 2;
+}
+#ink { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.w-footer {
+  padding: 8px 20px calc(30px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.w-counter { font-size: 13px; color: var(--dim); letter-spacing: .5px; }
+.w-counter b { font-family: var(--font-serif); font-size: 20px; color: var(--text); }
+.w-round { color: var(--dim); font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; margin-right: 9px; }
+/* ---------- mala bead strip: slide or tap a bead to count one jap ---------- */
+.mala-strip {
+  position: relative; width: 100%; max-width: 460px; height: 62px; overflow: hidden;
+  touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none;
+}
+.mala-strip:active { cursor: grabbing; }
+.mala-strip.overflow {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.mala-track {
+  position: absolute; left: 50%; top: 0; height: 100%;
+  display: flex; align-items: center;
+  transition: transform .42s cubic-bezier(.25,.9,.3,1);
+  will-change: transform;
+}
+.bead {
+  flex: none; width: 14px; height: 14px; margin: 0 5px; border-radius: 50%;
+  background: var(--ring-bg);
+  transition: transform .42s cubic-bezier(.25,.9,.3,1), background .3s, box-shadow .3s;
+}
+.bead.done { background: color-mix(in srgb, var(--accent) 40%, var(--ring-bg)); }
+.bead.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  transform: scale(1.6);
+  box-shadow: 0 3px 10px rgba(138,58,43,.35);
+}
+[data-theme="dark"] .bead.active { box-shadow: 0 3px 10px rgba(224,163,72,.3); }
+.mala-banner {
+  position: fixed; top: 22%; left: 50%; transform: translate(-50%, -8px) scale(.96);
+  background: var(--surface); border: 1px solid var(--gold); color: var(--gold);
+  padding: 12px 22px; border-radius: 999px; font-family: var(--font-serif); font-size: 17px;
+  box-shadow: var(--shadow); opacity: 0; transition: all .4s ease; z-index: 60; white-space: nowrap;
+}
+.mala-banner.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+/* ---------- sheet ---------- */
+.sheet-wrap { position: fixed; inset: 0; z-index: 80; }
+.sheet-scrim { position: absolute; inset: 0; background: rgba(30,20,10,.42); opacity: 0; transition: opacity .26s; }
+.sheet-wrap.open .sheet-scrim { opacity: 1; }
+.sheet {
+  position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 100%);
+  width: min(560px, 100%); max-height: 82vh; overflow-y: auto;
+  background: var(--surface); border-radius: 26px 26px 0 0;
+  border-top: 1px solid var(--line-strong); box-shadow: 0 -12px 40px rgba(0,0,0,.25);
+  transition: transform .3s cubic-bezier(.3,.8,.3,1);
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+.sheet-wrap.open .sheet { transform: translate(-50%, 0); }
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 18px 8px; font-family: var(--font-serif); font-size: 19px; font-weight: 600;
+  position: sticky; top: 0; background: var(--surface); z-index: 2;
+}
+.sheet-body { padding: 6px 18px 12px; }
+.name-grid { display: flex; flex-wrap: wrap; gap: 9px; margin: 8px 0 4px; }
+.name-chip {
+  font-family: var(--font-indic); font-size: 19px; padding: 11px 17px; border-radius: 14px;
+  background: var(--surface2); border: 1px solid transparent; color: var(--text);
+  max-width: 100%; overflow-wrap: anywhere; text-align: center; line-height: 1.25;
+}
+.name-chip.on { border-color: var(--accent); color: var(--accent); background: var(--gold-soft); }
+.sheet-actions { display: flex; gap: 10px; margin-top: 16px; }
+.sheet-actions .ghost-btn, .sheet-actions .primary-btn { flex: 1; margin: 0; }
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.sum-item { background: var(--surface2); border-radius: var(--radius-sm); padding: 16px; text-align: center; }
+.sum-item b { display: block; font-family: var(--font-serif); font-size: 26px; }
+.sum-item span { font-size: 12px; color: var(--dim); }
+
+/* ---------- toast ---------- */
+#toast {
+  position: fixed; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); left: 50%;
+  transform: translate(-50%, 12px); background: var(--text); color: var(--bg);
+  padding: 11px 20px; border-radius: 999px; font-size: 14px; opacity: 0;
+  pointer-events: none; transition: all .3s; z-index: 100; max-width: 84vw; text-align: center;
+}
+#toast.show { opacity: .95; transform: translate(-50%, 0); }
+
+/* ---------- onboarding ---------- */
+.onboard {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  background: var(--bg); opacity: 0; transition: opacity .3s; padding: 22px;
+}
+.onboard.open { opacity: 1; }
+.ob-card {
+  width: min(460px, 100%); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 26px; padding: 26px 22px; box-shadow: var(--shadow); text-align: center;
+}
+.ob-card h2 { font-family: var(--font-serif); font-size: 23px; margin: 6px 0 12px; }
+.ob-card p { color: var(--dim); font-size: 14.5px; margin: 0 0 12px; }
+.ob-om { font-size: 54px; color: var(--accent); margin-bottom: 6px; }
+.ob-card .name-grid { justify-content: center; }
+.ob-actions { display: flex; gap: 10px; margin-top: 20px; }
+.ob-actions .primary-btn, .ob-actions .ghost-btn { flex: 1; margin: 0; }
+.ob-card .set-row.col { text-align: left; }
+
+@media (max-width: 360px) {
+  .ring-wrap { width: 226px; height: 226px; }
+  .ring-count { font-size: 52px; }
+}
+
+</style>
+</head>
+<body>
+
+<svg class="mandala" viewBox="0 0 200 200" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="0.7">
+    <circle cx="100" cy="100" r="96"/>
+    <circle cx="100" cy="100" r="72"/>
+    <circle cx="100" cy="100" r="44"/>
+    <circle cx="100" cy="100" r="18"/>
+    <ellipse cx="100" cy="100" rx="26" ry="94"/>
+    <ellipse cx="100" cy="100" rx="26" ry="94" transform="rotate(30 100 100)"/>
+    <ellipse cx="100" cy="100" rx="26" ry="94" transform="rotate(60 100 100)"/>
+    <ellipse cx="100" cy="100" rx="26" ry="94" transform="rotate(90 100 100)"/>
+    <ellipse cx="100" cy="100" rx="26" ry="94" transform="rotate(120 100 100)"/>
+    <ellipse cx="100" cy="100" rx="26" ry="94" transform="rotate(150 100 100)"/>
+    <circle cx="100" cy="100" r="60" stroke-dasharray="2 5"/>
+  </g>
+</svg>
+
+<div id="app">
+
+  <!-- HOME -->
+  <section class="screen active" id="screen-home">
+    <div class="topbar">
+      <div>
+        <div class="brand" data-i18n="appName">Likhit Naam Jap</div>
+        <div class="brand-sub" data-i18n="tagline">Write the name. Feel the name.</div>
+      </div>
+      <div class="home-date" id="home-date"></div>
+    </div>
+
+    <div class="hero">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 128 128">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="var(--accent)"/>
+              <stop offset="100%" stop-color="var(--accent2)"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="64" cy="64" r="54"/>
+          <circle class="ring-prog" id="ring-prog" cx="64" cy="64" r="54"/>
+        </svg>
+        <div class="ring-inner">
+          <div class="ring-count" id="ring-count">0</div>
+          <div class="ring-goal" id="ring-goal"></div>
+          <div class="ring-name" id="home-name"></div>
+          <div class="ring-round" id="home-round"></div>
+        </div>
+      </div>
+      <button class="begin-btn" id="begin-btn"><span id="begin-label">Begin Jap</span></button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="stat-today">0</b><span data-i18n="today">Today</span></div>
+      <div class="stat"><b id="stat-streak">0</b><span data-i18n="streak">Streak</span></div>
+      <div class="stat"><b id="stat-life">0</b><span data-i18n="lifetime">Lifetime</span></div>
+    </div>
+    <div class="verse" id="verse"></div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="screen" id="screen-progress">
+    <div class="page-title" data-i18n="progress">Progress</div>
+    <div class="big-stats">
+      <div class="big-stat"><b id="pr-lifetime">0</b><span data-i18n="lifetimeNames">Total names written</span></div>
+      <div class="big-stat"><b id="pr-streak">0</b><span data-i18n="streak">Streak</span></div>
+      <div class="big-stat"><b id="pr-longest">0</b><span data-i18n="longest">Longest streak</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title" data-i18n="last12">Last 12 weeks</div>
+      <div class="heatmap" id="heatmap"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" data-i18n="byName">By name</div>
+      <div id="byname"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" data-i18n="malas">Malas</div>
+      <div id="malas"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="screen-settings">
+    <div class="page-title" data-i18n="settings">Settings</div>
+    <div id="settings-body"></div>
+  </section>
+
+  <!-- WRITE -->
+  <section class="screen" id="screen-write">
+    <div class="w-header">
+      <button class="w-back" id="w-back" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="w-title w-name-wrap" id="w-name-wrap">
+        <div class="w-name" id="w-name"></div>
+        <div class="w-lang" id="w-lang"></div>
+      </div>
+      <div style="width:40px"></div>
+    </div>
+    <div class="card-stage">
+      <div class="card-jap" id="jap-card">
+        <canvas id="ink"></canvas>
+        <div id="card-flash"></div>
+        <div class="auto-line" id="auto-line"></div>
+      </div>
+    </div>
+    <div class="w-footer">
+      <div class="w-counter"><span class="w-round" id="w-round"></span><b id="w-count">0</b> <span id="w-target"></span></div>
+      <div class="mala-strip" id="mala-strip" role="slider" aria-label="Mala">
+        <div class="mala-track" id="mala-track"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" data-nav="home">
+    <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+    <span data-i18n="home">Home</span>
+  </button>
+  <button class="nav-btn" data-nav="progress">
+    <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    <span data-i18n="progress">Progress</span>
+  </button>
+  <button class="nav-btn" data-nav="settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <span data-i18n="settings">Settings</span>
+  </button>
+</nav>
+
+<div id="sheet-root"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+/* =========================================================
+   Likhit Naam Jap — a written-japa app
+   Single-file app. Data in IndexedDB. No network, no accounts.
+   ========================================================= */
+
+/* ---------- tiny helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pad2 = n => String(n).padStart(2, '0');
+const dateKey = (d = new Date()) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmtNum = n => Number(n || 0).toLocaleString('en-IN');
+const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- i18n ---------- */
+const I18N = {
+  en: {
+    appName: 'Likhit Naam Jap', tagline: 'Write the name. Feel the name.',
+    home: 'Home', progress: 'Progress', settings: 'Settings',
+    begin: 'Begin Jap', resume: 'Continue Jap',
+    today: 'Today', streak: 'Streak', lifetime: 'Lifetime',
+    days: 'days', names: 'names',
+    writeName: 'Write the name', done: 'Done', undo: 'Undo', clear: 'Clear',
+    target: 'Target', session: 'Session', namesCompleted: 'names completed', duration: 'Time',
+    continueBtn: 'Continue', finish: 'Finish', keepGoing: 'Keep going',
+    script: 'Writing language', interfaceLang: 'App language',
+    vibration: 'Vibration', intensity: 'Intensity', sound: 'Sound',
+    theme: 'Theme', light: 'Light', dark: 'Dark',
+    dailyGoal: 'Daily goal', custom: 'Custom', goalPlaceholder: 'Type a number', round: 'Round', currentName: 'Current name',
+    autoComplete: 'Finish when the name is written', autoCompleteHint: 'Just trace the name \u2014 the next card opens by itself. The button stays if you prefer it.', rotateNames: 'Change name after each jap', showGuide: 'Show faint guide', guideOffHint: 'With the guide off, a name counts a moment after you stop writing.',
+    customNames: 'Custom names', addName: 'Add name', namePlaceholder: 'Type a name',
+    cancel: 'Cancel', add: 'Add', save: 'Save', delete: 'Delete',
+    dataSection: 'Data', reset: 'Reset all practice data',
+    resetConfirm: 'This will erase all your counts and history. Continue?',
+    about: 'About', aboutText: 'A quiet space for written japa. Everything stays on your device.',
+    last12: 'Last 12 weeks', byName: 'By name', noData: 'No practice yet. Begin your first jap.',
+    malas: 'Malas', complete: 'Complete', inProgress: 'In progress', malaSaved: 'mala saved', noMalas: 'No malas yet.',
+    malaOne: 'mala', malaMany: 'malas', nameOne: 'name', nameMany: 'names',
+    malaComplete: 'Mala complete', newCard: 'New card', of: 'of', practice: 'Practice',
+    feel: 'Feel', nameSection: 'Name',
+    onboard1Title: 'Welcome', onboard1Text: 'A calm, tactile way to do jap: write the divine name with your finger instead of tapping a counter.',
+    onboard2Title: 'Choose your writing language', onboard3Title: 'Choose a name to begin',
+    onboard3Text: 'You can change this any time.', start: 'Begin', goalLabel: 'Set a daily goal',
+    scriptHint: 'Sanskrit and Hindi share the Devanagari script.', longest: 'Longest streak',
+    lifetimeNames: 'Total names written', todayGoal: 'Today',
+  },
+  gu: {
+    appName: 'લિખિત નામ જપ', tagline: 'નામ લખો. નામ અનુભવો.',
+    home: 'હોમ', progress: 'પ્રગતિ', settings: 'સેટિંગ્સ',
+    begin: 'જપ શરૂ કરો', resume: 'જપ ચાલુ રાખો',
+    today: 'આજે', streak: 'સતત દિવસો', lifetime: 'કુલ',
+    days: 'દિવસ', names: 'નામ',
+    writeName: 'નામ લખો', done: 'પૂર્ણ', undo: 'રદ કરો', clear: 'સાફ કરો',
+    target: 'લક્ષ્ય', session: 'સત્ર', namesCompleted: 'નામ પૂર્ણ', duration: 'સમય',
+    continueBtn: 'ચાલુ રાખો', finish: 'સમાપ્ત', keepGoing: 'ચાલુ રાખો',
+    script: 'લેખન ભાષા', interfaceLang: 'એપ ભાષા',
+    vibration: 'વાઇબ્રેશન', intensity: 'તીવ્રતા', sound: 'અવાજ',
+    theme: 'થીમ', light: 'ઉજળું', dark: 'અંધારું',
+    dailyGoal: 'દૈનિક લક્ષ્ય', custom: 'કસ્ટમ', goalPlaceholder: 'સંખ્યા લખો', round: 'માળા', currentName: 'હાલનું નામ',
+    autoComplete: 'નામ લખાય એટલે આપોઆપ પૂર્ણ', autoCompleteHint: 'ફક્ત નામ લખો — આગળનું કાર્ડ આપોઆપ ખૂલશે. ગમે તો બટન પણ રહેશે.', rotateNames: 'દરેક જપ પછી નામ બદલો', showGuide: 'આછું માર્ગદર્શન બતાવો', guideOffHint: 'માર્ગદર્શન બંધ હોય તો, લખવાનું બંધ કર્યા પછી થોડી વારે નામ ગણાય છે.',
+    customNames: 'પોતાનાં નામ', addName: 'નામ ઉમેરો', namePlaceholder: 'નામ લખો',
+    cancel: 'રદ કરો', add: 'ઉમેરો', save: 'સાચવો', delete: 'કાઢી નાખો',
+    dataSection: 'ડેટા', reset: 'બધો ડેટા ભૂંસો',
+    resetConfirm: 'તમારા બધા આંકડા અને ઇતિહાસ ભૂંસાઈ જશે. ચાલુ રાખવું?',
+    about: 'વિશે', aboutText: 'લિખિત જપ માટેની એક શાંત જગ્યા. બધું તમારા ફોનમાં જ રહે છે.',
+    last12: 'છેલ્લા 12 અઠવાડિયા', byName: 'નામ પ્રમાણે', noData: 'હજી કોઈ જપ નથી. તમારો પહેલો જપ શરૂ કરો.',
+    malas: 'માળા', complete: 'પૂર્ણ', inProgress: 'ચાલુ', malaSaved: 'માળા સચવાઈ', noMalas: 'હજી કોઈ માળા નથી.',
+    malaOne: 'માળા', malaMany: 'માળા', nameOne: 'નામ', nameMany: 'નામ',
+    malaComplete: 'માળા પૂર્ણ', newCard: 'નવું કાર્ડ', of: 'માંથી', practice: 'સાધના',
+    feel: 'અનુભવ', nameSection: 'નામ',
+    onboard1Title: 'સ્વાગત', onboard1Text: 'જપ કરવાની એક શાંત, સ્પર્શમય રીત: કાઉન્ટર ટેપ કરવાને બદલે આંગળીથી ભગવાનનું નામ લખો.',
+    onboard2Title: 'તમારી લેખન ભાષા પસંદ કરો', onboard3Title: 'શરૂ કરવા માટે નામ પસંદ કરો',
+    onboard3Text: 'તમે આ ક્યારેય બદલી શકો છો.', start: 'શરૂ કરો', goalLabel: 'દૈનિક લક્ષ્ય સેટ કરો',
+    scriptHint: 'સંસ્કૃત અને હિન્દી એક જ દેવનાગરી લિપિ વાપરે છે.', longest: 'સૌથી લાંબો સિલસિલો',
+    lifetimeNames: 'કુલ લખેલાં નામ', todayGoal: 'આજે',
+  },
+  hi: {
+    appName: 'लिखित नाम जप', tagline: 'नाम लिखें. नाम अनुभव करें.',
+    home: 'होम', progress: 'प्रगति', settings: 'सेटिंग्स',
+    begin: 'जप शुरू करें', resume: 'जप जारी रखें',
+    today: 'आज', streak: 'लगातार दिन', lifetime: 'कुल',
+    days: 'दिन', names: 'नाम',
+    writeName: 'नाम लिखें', done: 'पूर्ण', undo: 'पूर्ववत', clear: 'साफ़ करें',
+    target: 'लक्ष्य', session: 'सत्र', namesCompleted: 'नाम पूर्ण', duration: 'समय',
+    continueBtn: 'जारी रखें', finish: 'समाप्त', keepGoing: 'जारी रखें',
+    script: 'लेखन भाषा', interfaceLang: 'ऐप भाषा',
+    vibration: 'कंपन', intensity: 'तीव्रता', sound: 'ध्वनि',
+    theme: 'थीम', light: 'उजला', dark: 'गहरा',
+    dailyGoal: 'दैनिक लक्ष्य', custom: 'कस्टम', goalPlaceholder: 'संख्या लिखें', round: 'माला', currentName: 'वर्तमान नाम',
+    autoComplete: 'नाम लिखते ही स्वतः पूर्ण', autoCompleteHint: 'बस नाम लिखें — अगला कार्ड स्वयं खुल जाएगा। चाहें तो बटन भी रहेगा।', rotateNames: 'हर जप के बाद नाम बदलें', showGuide: 'हल्का मार्गदर्शन दिखाएँ', guideOffHint: 'मार्गदर्शन बंद होने पर, लिखना रोकने के थोड़ी देर बाद नाम गिना जाता है।',
+    customNames: 'अपने नाम', addName: 'नाम जोड़ें', namePlaceholder: 'नाम लिखें',
+    cancel: 'रद्द करें', add: 'जोड़ें', save: 'सहेजें', delete: 'हटाएँ',
+    dataSection: 'डेटा', reset: 'सारा डेटा मिटाएँ',
+    resetConfirm: 'आपके सभी आँकड़े और इतिहास मिट जाएँगे। जारी रखें?',
+    about: 'परिचय', aboutText: 'लिखित जप के लिए एक शांत जगह। सब कुछ आपके फ़ोन में ही रहता है।',
+    last12: 'पिछले 12 सप्ताह', byName: 'नाम के अनुसार', noData: 'अभी कोई जप नहीं। अपना पहला जप शुरू करें।',
+    malas: 'माला', complete: 'पूर्ण', inProgress: 'चल रही', malaSaved: 'माला सहेजी गई', noMalas: 'अभी कोई माला नहीं।',
+    malaOne: 'माला', malaMany: 'माला', nameOne: 'नाम', nameMany: 'नाम',
+    malaComplete: 'माला पूर्ण', newCard: 'नया कार्ड', of: 'में से', practice: 'साधना',
+    feel: 'अनुभव', nameSection: 'नाम',
+    onboard1Title: 'स्वागत', onboard1Text: 'जप करने का एक शांत, स्पर्शमय तरीका: काउंटर टैप करने के बजाय उँगली से ईश्वर का नाम लिखें।',
+    onboard2Title: 'अपनी लेखन भाषा चुनें', onboard3Title: 'शुरू करने के लिए एक नाम चुनें',
+    onboard3Text: 'आप इसे कभी भी बदल सकते हैं.', start: 'शुरू करें', goalLabel: 'दैनिक लक्ष्य तय करें',
+    scriptHint: 'संस्कृत और हिंदी एक ही देवनागरी लिपि का उपयोग करते हैं।', longest: 'सबसे लंबी शृंखला',
+    lifetimeNames: 'कुल लिखे नाम', todayGoal: 'आज',
+  },
+};
+let uiLang = 'gu';
+const t = k => (I18N[uiLang] && I18N[uiLang][k]) || I18N.en[k] || k;
+
+/* ---------- data: names & writing languages ---------- */
+const NAMES = [
+  { id: 'ram', gu: 'રામ', dev: 'राम', roman: 'Ram' },
+  { id: 'radhe', gu: 'રાધે', dev: 'राधे', roman: 'Radhe' },
+  { id: 'krishna', gu: 'કૃષ્ણ', dev: 'कृष्ण', roman: 'Krishna' },
+  { id: 'shiv', gu: 'શિવ', dev: 'शिव', roman: 'Shiv' },
+  { id: 'ganesh', gu: 'ગણેશ', dev: 'गणेश', roman: 'Ganesh' },
+  { id: 'hanuman', gu: 'હનુમાન', dev: 'हनुमान', roman: 'Hanuman' },
+  { id: 'sita', gu: 'સીતા', dev: 'सीता', roman: 'Sita' },
+  { id: 'durga', gu: 'દુર્ગા', dev: 'दुर्गा', roman: 'Durga' },
+  { id: 'lakshmi', gu: 'લક્ષ્મી', dev: 'लक्ष्मी', roman: 'Lakshmi' },
+  { id: 'saraswati', gu: 'સરસ્વતી', dev: 'सरस्वती', roman: 'Saraswati' },
+  { id: 'om', gu: 'ૐ', dev: 'ॐ', roman: 'Om' },
+  { id: 'gayatri', gu: 'ગાયત્રી', dev: 'गायत्री', roman: 'Gayatri' },
+];
+const WRITING_LANGS = [
+  { id: 'gu', script: 'gu', label: { en: 'Gujarati', gu: 'ગુજરાતી', hi: 'गुजराती' } },
+  { id: 'hi', script: 'dev', label: { en: 'Hindi', gu: 'હિન્દી', hi: 'हिन्दी' } },
+  { id: 'sa', script: 'dev', label: { en: 'Sanskrit', gu: 'સંસ્કૃત', hi: 'संस्कृत' } },
+  { id: 'en', script: 'roman', label: { en: 'English', gu: 'અંગ્રેજી', hi: 'अंग्रेज़ी' } },
+];
+const VERSES = {
+  gu: ['\u0ACB\u0A82 \u0AB6\u0ABE\u0A82\u0AA4\u0ABF \u0AB6\u0ABE\u0A82\u0AA4\u0ABF \u0AB6\u0ABE\u0A82\u0AA4\u0ABF', '\u0AB9\u0AB0\u0AC7 \u0AB0\u0ABE\u0AAE \u0AB9\u0AB0\u0AC7 \u0A95\u0AC3\u0AB7\u0ACD\u0AA3', '\u0A9C\u0AAF \u0AB6\u0ACD\u0AB0\u0AC0 \u0AB0\u0ABE\u0AAE', '\u0ACB\u0A82 \u0AA8\u0AAE\u0A83 \u0AB6\u0ABF\u0AB5\u0ABE\u0AAF'],
+  hi: ['\u0950 \u0936\u093E\u0902\u0924\u093F \u0936\u093E\u0902\u0924\u093F \u0936\u093E\u0902\u0924\u093F', '\u0939\u0930\u0947 \u0930\u093E\u092E \u0939\u0930\u0947 \u0915\u0943\u0937\u094D\u0923', '\u091C\u092F \u0936\u094D\u0930\u0940 \u0930\u093E\u092E', '\u0950 \u0928\u092E\u0903 \u0936\u093F\u0935\u093E\u092F'],
+  en: ['Om Shanti Shanti Shanti', 'Hare Ram Hare Krishna', 'Jai Shri Ram', 'Om Namah Shivaya'],
+};
+function dayOfYear() { const s = new Date(new Date().getFullYear(), 0, 0); return Math.floor((Date.now() - s.getTime()) / 86400000); }
+const UI_LANGS = [
+  { id: 'gu', label: 'ગુજરાતી' }, { id: 'hi', label: 'हिन्दी' }, { id: 'en', label: 'English' },
+];
+
+/* ---------- theme tokens for canvas ---------- */
+const THEMES = {
+  light: { ink: '#6B2B22', ink2: '#8A3A2B', guide: 'rgba(176,132,38,0.20)', gold: '#B08426', bg: '#F7F1E6' },
+  dark: { ink: '#F0DFC0', ink2: '#E7C98C', guide: 'rgba(216,179,74,0.22)', gold: '#D8B34A', bg: '#14110F' },
+};
+
+/* ---------- defaults ---------- */
+const DEFAULTS = {
+  writingLang: 'gu', uiLang: 'gu', theme: 'light',
+  haptics: true, hapticIntensity: 1, sound: true,
+  target: 108, dailyGoal: 108, autoComplete: true, rotateNames: false, guide: true,
+  currentName: 'ram', onboarded: false,
+};
+
+/* =========================================================
+   IndexedDB layer
+   ========================================================= */
+const DB = (() => {
+  const NAME = 'likhit_naam_jap', VER = 2;
+  let _p = null;
+  function open() {
+    if (_p) return _p;
+    _p = new Promise((res, rej) => {
+      const req = indexedDB.open(NAME, VER);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' });
+        if (!db.objectStoreNames.contains('days')) db.createObjectStore('days', { keyPath: 'dateKey' });
+        if (!db.objectStoreNames.contains('names')) db.createObjectStore('names', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('malas')) db.createObjectStore('malas', { keyPath: 'id' });
+      };
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+    return _p;
+  }
+  async function get(store, key) {
+    const db = await open();
+    return new Promise((res, rej) => {
+      const r = db.transaction(store, 'readonly').objectStore(store).get(key);
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  async function all(store) {
+    const db = await open();
+    return new Promise((res, rej) => {
+      const r = db.transaction(store, 'readonly').objectStore(store).getAll();
+      r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error);
+    });
+  }
+  async function put(store, val) {
+    const db = await open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).put(val);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    });
+  }
+  async function del(store, key) {
+    const db = await open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).delete(key);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    });
+  }
+  async function clear(store) {
+    const db = await open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).clear();
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    });
+  }
+  return { get, all, put, del, clear, open };
+})();
+
+/* =========================================================
+   App state
+   ========================================================= */
+const State = {
+  settings: Object.assign({}, DEFAULTS),
+  days: {},                 // dateKey -> {dateKey, count, seconds, byName}
+  custom: [],               // custom names
+  malas: [],                // {id, nameId, count, startedAt, endedAt, status, goal}
+  writing: { active: false, nameId: 'ram', script: 'gu', count: 0, sessionCount: 0, startedAt: 0, strokes: 0 },
+};
+
+function allNames() {
+  return NAMES.concat(State.custom.map(c => ({ id: c.id, gu: c.text, dev: c.text, roman: c.text, custom: true })));
+}
+function findName(id) {
+  return allNames().find(n => n.id === id) || allNames()[0];
+}
+function nameText(id, script) {
+  const n = findName(id);
+  return n[script] || n.roman;
+}
+function writingLang() { return WRITING_LANGS.find(w => w.id === State.settings.writingLang) || WRITING_LANGS[0]; }
+function scriptOfCurrent() { return writingLang().script; }
+
+/* ---------- malas: one mala per name, resumable until completed ---------- */
+function malaGoal() { return Math.max(1, State.settings.dailyGoal || 108); }
+function malaFor(nameId) { return State.malas.find(m => m.nameId === nameId && m.status === 'open'); }
+function malaCount(nameId) { const m = malaFor(nameId); return m ? m.count : 0; }
+function ensureMala(nameId) {
+  let m = malaFor(nameId);
+  if (!m) {
+    m = { id: uid(), nameId, count: 0, startedAt: Date.now(), endedAt: 0, status: 'open', goal: 0 };
+    State.malas.push(m);
+  }
+  return m;
+}
+// The mala number for a name, counted all-time — it must never reset at midnight.
+function roundNoFor(nameId) {
+  return State.malas.filter(m => m.nameId === nameId && m.status === 'done').length + 1;
+}
+async function changeName(newId) {
+  if (!newId || newId === State.settings.currentName) return;
+  const left = malaFor(State.settings.currentName);
+  await persistSetting('currentName', newId);
+  State.writing.nameId = newId;
+  if (left && left.count > 0) {
+    toast(nameText(left.nameId, scriptOfCurrent()) + ' \u00B7 ' + fmtNum(left.count) + ' \u00B7 ' + t('malaSaved'));
+  }
+}
+
+async function persistSetting(key, val) {
+  State.settings[key] = val;
+  await DB.put('settings', { key, value: val });
+}
+async function loadState() {
+  const rows = await DB.all('settings');
+  rows.forEach(r => { State.settings[r.key] = r.value; });
+  uiLang = State.settings.uiLang || 'gu';
+  const days = await DB.all('days');
+  days.forEach(d => { State.days[d.dateKey] = d; });
+  State.custom = (await DB.all('names')).filter(n => n.custom);
+  State.malas = await DB.all('malas');
+}
+
+/* =========================================================
+   Stats
+   ========================================================= */
+function lifetimeCount() { return Object.values(State.days).reduce((a, d) => a + (d.count || 0), 0); }
+function todayRec() { return State.days[dateKey()] || { dateKey: dateKey(), count: 0, seconds: 0, byName: {} }; }
+function computeStreak() {
+  let s = 0, d = new Date();
+  if (!(State.days[dateKey(d)] && State.days[dateKey(d)].count > 0)) d = addDays(d, -1);
+  while (State.days[dateKey(d)] && State.days[dateKey(d)].count > 0) { s++; d = addDays(d, -1); }
+  return s;
+}
+function longestStreak() {
+  const keys = Object.keys(State.days).filter(k => State.days[k].count > 0).sort();
+  let best = 0, run = 0, prev = null;
+  for (const k of keys) {
+    if (prev && dateKey(addDays(new Date(prev + 'T00:00:00'), 1)) === k) run++;
+    else run = 1;
+    best = Math.max(best, run); prev = k;
+  }
+  return best;
+}
+function bumpDay(nameId) {
+  const k = dateKey();
+  const rec = State.days[k] || { dateKey: k, count: 0, seconds: 0, byName: {} };
+  rec.count = (rec.count || 0) + 1;
+  rec.byName = rec.byName || {};
+  rec.byName[nameId] = (rec.byName[nameId] || 0) + 1;
+  State.days[k] = rec;
+  DB.put('days', rec);
+}
+function addSessionSeconds(sec) {
+  const k = dateKey();
+  const rec = State.days[k] || { dateKey: k, count: 0, seconds: 0, byName: {} };
+  rec.seconds = (rec.seconds || 0) + Math.max(0, Math.round(sec));
+  State.days[k] = rec;
+  DB.put('days', rec);
+}
+
+/* =========================================================
+   Haptics
+   ========================================================= */
+const Haptics = {
+  pulse(pattern) {
+    if (!State.settings.haptics) return;
+    const i = State.settings.hapticIntensity || 1;
+    const p = Array.isArray(pattern) ? pattern.map(v => Math.max(1, Math.round(v * i))) : Math.max(1, Math.round(pattern * i));
+    if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} }
+  },
+  strokeStart() { this.pulse([4]); },
+  strokeEnd() { this.pulse([7]); },
+  complete() { this.pulse([16, 32, 22]); },
+  mala() { this.pulse([40, 55, 40, 55, 90]); },
+  bead() { this.pulse([11]); },
+  tap() { this.pulse([8]); },
+};
+
+/* =========================================================
+   Sound (WebAudio — generated, no assets)
+   ========================================================= */
+const Sound = (() => {
+  let ctx = null;
+  function ac() {
+    if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freqs, dur, gain) {
+    const a = ac(); if (!a) return;
+    const now = a.currentTime;
+    const master = a.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(gain, now + 0.012);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    master.connect(a.destination);
+    freqs.forEach(([f, g]) => {
+      const o = a.createOscillator(); const og = a.createGain();
+      o.type = 'sine'; o.frequency.value = f; og.gain.value = g;
+      o.connect(og); og.connect(master);
+      o.start(now); o.stop(now + dur + 0.05);
+    });
+  }
+  return {
+    chime() { if (!State.settings.sound) return; tone([[784, 0.6], [1175, 0.25], [1568, 0.12]], 1.1, 0.16); },
+    bell() { if (!State.settings.sound) return; tone([[523, 0.7], [784, 0.3], [1046, 0.18], [1568, 0.08]], 2.0, 0.2); },
+    tick() { if (!State.settings.sound) return; tone([[1320, 0.5]], 0.05, 0.03); },
+    bead() { if (!State.settings.sound) return; tone([[1180, 0.5], [1760, 0.2]], 0.11, 0.10); },
+    warm() { const a = ac(); if (a) a.resume(); },
+  };
+})();
+
+/* =========================================================
+   Ink canvas engine
+   ========================================================= */
+const Ink = (() => {
+  let cv, ctx, W = 0, H = 0, dpr = 1;
+  let strokes = [];         // {pts:[{x,y}], t, width}
+  let current = null;
+  let guide = '';
+  let raf = null;
+  let guidePoints = [];
+  let guideLay = null;
+  let cover = 0;
+  let cardPts = [];   // every point drawn on this card — kept even after the ink fades
+  let lastEnd = 0;
+  let gaps = [];
+  const hooks = {};
+  const FADE_MS = 5200;
+
+  function init(canvas) {
+    cv = canvas; ctx = cv.getContext('2d');
+    cv.addEventListener('pointerdown', onDown);
+    cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('pointerup', onUp);
+    cv.addEventListener('pointercancel', onUp);
+    cv.addEventListener('pointerleave', onUp);
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    new ResizeObserver(resize).observe(cv);
+    resize();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    if (!r.width) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildGuidePoints();
+    render();
+  }
+  function pos(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function onDown(e) {
+    if (!State.writing.active) return;
+    cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+    const now = performance.now();
+    if (lastEnd) gaps.push(now - lastEnd);
+    const p0 = pos(e);
+    current = { pts: [p0], t: now, width: 4.2 };
+    cardPts.push(p0);
+    Haptics.strokeStart(); Sound.tick();
+    if (hooks.start) hooks.start();
+    ensureLoop();
+  }
+  function onMove(e) {
+    if (!current) return;
+    const p = pos(e);
+    const last = current.pts[current.pts.length - 1];
+    const d = Math.hypot(p.x - last.x, p.y - last.y);
+    if (d < 1.6) return;
+    // velocity-based width for a natural feel
+    current.width = clamp(5.4 - d * 0.09, 2.6, 5.4);
+    current.pts.push(p);
+    cardPts.push(p);
+  }
+  function onUp() {
+    if (!current) return;
+    strokes.push(current); current = null;
+    lastEnd = performance.now();
+    State.writing.strokes++;
+    Haptics.strokeEnd();
+    cover = coverage();
+    render();
+    if (hooks.end) hooks.end();
+  }
+  const GUIDE_FAM = "'Noto Sans Gujarati','Noto Sans Devanagari','Noto Serif Devanagari','Noto Sans',system-ui,sans-serif";
+  // Split into grapheme clusters so Indic letter-clusters (matras, conjuncts) are never torn apart.
+  function graphemes(str) {
+    try {
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+        return Array.from(seg.segment(str), x => x.segment);
+      }
+    } catch (e) { /* fall through */ }
+    return Array.from(str);
+  }
+  // Greedy word wrap; a word too wide for a whole line is broken by grapheme.
+  function wrapLines(mc, words, maxW) {
+    const lines = [];
+    let cur = '';
+    const flush = () => { if (cur !== '') { lines.push(cur); cur = ''; } };
+    for (const w of words) {
+      const test = cur ? cur + ' ' + w : w;
+      if (mc.measureText(test).width <= maxW) { cur = test; continue; }
+      if (mc.measureText(w).width <= maxW) { flush(); cur = w; continue; }
+      flush();
+      let part = '';
+      for (const g of graphemes(w)) {
+        if (part && mc.measureText(part + g).width > maxW) { lines.push(part); part = g; }
+        else part += g;
+      }
+      cur = part;
+    }
+    flush();
+    return lines;
+  }
+  // Largest font size at which the name fits the card, wrapped over as few lines as possible.
+  function guideLayout() {
+    if (guideLay) return guideLay;
+    const words = String(guide || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length || !W || !H) return null;
+    const maxW = W * 0.86, maxH = H * 0.74, maxLines = 4;
+    const start = Math.max(20, Math.floor(Math.min(W * 0.62, H * 0.5)));
+    let best = null;
+    for (let s = start; s >= 16; s -= 2) {
+      ctx.font = '600 ' + s + 'px ' + GUIDE_FAM;
+      const lines = wrapLines(ctx, words, maxW);
+      if (lines.length > maxLines) continue;
+      let widest = 0;
+      for (const ln of lines) widest = Math.max(widest, ctx.measureText(ln).width);
+      const lineH = s * 1.24;
+      if (widest <= maxW && lines.length * lineH <= maxH) { best = { s, lines, lineH }; break; }
+    }
+    if (!best) {
+      ctx.font = '600 16px ' + GUIDE_FAM;
+      best = { s: 16, lines: wrapLines(ctx, words, maxW), lineH: 16 * 1.24 };
+    }
+    guideLay = best;
+    return guideLay;
+  }
+  function drawGuide() {
+    if (!guide || !State.settings.guide) return;
+    const L = guideLayout();
+    if (!L) return;
+    const theme = THEMES[State.settings.theme] || THEMES.light;
+    const n = L.lines.length, y0 = H / 2 - (n - 1) * L.lineH / 2;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '600 ' + L.s + 'px ' + GUIDE_FAM;
+    ctx.fillStyle = theme.guide;
+    for (let i = 0; i < n; i++) ctx.fillText(L.lines[i], W / 2, y0 + i * L.lineH);
+    if (cover > 0.02) {
+      ctx.globalAlpha = Math.min(0.8, cover);
+      ctx.fillStyle = theme.gold;
+      for (let i = 0; i < n; i++) ctx.fillText(L.lines[i], W / 2, y0 + i * L.lineH);
+    }
+    ctx.restore();
+  }
+  function buildGuidePoints() {
+    guidePoints = []; cover = 0; guideLay = null;
+    if (!guide || !State.settings.guide || !W || !H) return;
+    const L = guideLayout();
+    if (!L) return;
+    const oc = document.createElement('canvas');
+    oc.width = Math.round(W); oc.height = Math.round(H);
+    const octx = oc.getContext('2d');
+    octx.textAlign = 'center'; octx.textBaseline = 'middle';
+    octx.font = '600 ' + L.s + 'px ' + GUIDE_FAM;
+    octx.fillStyle = '#000';
+    const n = L.lines.length, y0 = H / 2 - (n - 1) * L.lineH / 2;
+    for (let i = 0; i < n; i++) octx.fillText(L.lines[i], W / 2, y0 + i * L.lineH);
+    let img;
+    try { img = octx.getImageData(0, 0, oc.width, oc.height).data; } catch (e) { return; }
+    const step = 5;
+    for (let y = 0; y < oc.height; y += step)
+      for (let x = 0; x < oc.width; x += step)
+        if (img[(y * oc.width + x) * 4 + 3] > 60) guidePoints.push({ x: x, y: y });
+  }
+  function coverage() {
+    if (!guidePoints.length || !cardPts.length) return 0;
+    const cell = Math.max(9, Math.min(W, H) * 0.045);
+    const occ = new Set();
+    for (const p of cardPts) occ.add(Math.floor(p.x / cell) + ',' + Math.floor(p.y / cell));
+    let hit = 0;
+    for (const g of guidePoints) {
+      const cx = Math.floor(g.x / cell), cy = Math.floor(g.y / cell);
+      let f = false;
+      for (let dx = -1; dx <= 1 && !f; dx++) for (let dy = -1; dy <= 1; dy++) if (occ.has((cx + dx) + ',' + (cy + dy))) { f = true; break; }
+      if (f) hit++;
+    }
+    return hit / guidePoints.length;
+  }
+  function strokePath(s) {
+    const p = s.pts;
+    if (p.length === 1) {
+      ctx.beginPath(); ctx.arc(p[0].x, p[0].y, s.width / 2, 0, Math.PI * 2); ctx.fill(); return;
+    }
+    ctx.beginPath(); ctx.moveTo(p[0].x, p[0].y);
+    for (let i = 1; i < p.length - 1; i++) {
+      const xc = (p[i].x + p[i + 1].x) / 2, yc = (p[i].y + p[i + 1].y) / 2;
+      ctx.quadraticCurveTo(p[i].x, p[i].y, xc, yc);
+    }
+    const l = p[p.length - 1], pr = p[p.length - 2];
+    ctx.quadraticCurveTo(pr.x, pr.y, l.x, l.y);
+    ctx.stroke();
+  }
+  function drawStroke(s, alpha) {
+    const theme = THEMES[State.settings.theme] || THEMES.light;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = theme.ink; ctx.fillStyle = theme.ink;
+    ctx.lineWidth = s.width;
+    ctx.shadowColor = theme.ink2; ctx.shadowBlur = 1.4;
+    strokePath(s);
+    ctx.restore();
+  }
+  function render() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    drawGuide();
+    const now = performance.now();
+    for (const s of strokes) {
+      const age = now - s.t;
+      const a = clamp(1 - age / FADE_MS, 0, 1);
+      if (a > 0.01) drawStroke(s, a);
+    }
+    if (current) drawStroke(current, 1);
+  }
+  function ensureLoop() {
+    if (raf) return;
+    const step = () => {
+      const now = performance.now();
+      strokes = strokes.filter(s => (now - s.t) < FADE_MS);
+      render();
+      if (strokes.length > 0 || current) { raf = requestAnimationFrame(step); }
+      else { raf = null; render(); }
+    };
+    raf = requestAnimationFrame(step);
+  }
+  return {
+    init, resize,
+    setGuide(g) { guide = g || ''; buildGuidePoints(); render(); },
+    clear() { strokes = []; current = null; cover = 0; cardPts = []; lastEnd = 0; gaps = []; render(); },
+    undo() { strokes.pop(); cover = coverage(); render(); },
+    hasGuideMask() { return guidePoints.length > 0; },
+    pauseSuggestion() {
+      const g = gaps.filter(x => x > 60 && x < 8000).sort((a, b) => a - b);
+      if (g.length < 2) return 1300;
+      const med = g[Math.floor(g.length / 2)];
+      return Math.max(1000, Math.min(3000, Math.round(med * 2.5)));
+    },
+    refresh() { render(); },
+    rebuild() { buildGuidePoints(); render(); },
+    coverage,
+    onStrokeStart(fn) { hooks.start = fn; },
+    onStrokeEnd(fn) { hooks.end = fn; },
+    hasInk() { return strokes.length > 0 || !!current; },
+    strokeCount() { return strokes.length; },
+  };
+})();
+
+/* =========================================================
+   Router + shell
+   ========================================================= */
+const Router = {
+  current: 'home',
+  go(id) {
+    if (id === this.current) return;
+    const from = $('#screen-' + this.current), to = $('#screen-' + id);
+    if (from) from.classList.remove('active');
+    if (to) to.classList.add('active');
+    this.current = id;
+    $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === id));
+    if (id === 'home') renderHome();
+    if (id === 'progress') renderProgress();
+    if (id === 'settings') renderSettings();
+    window.scrollTo(0, 0);
+  },
+};
+
+/* ---------- bottom sheet ---------- */
+function sheet(title, buildBody) {
+  const root = $('#sheet-root');
+  root.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'sheet-wrap';
+  const scrim = document.createElement('div'); scrim.className = 'sheet-scrim';
+  const panel = document.createElement('div'); panel.className = 'sheet';
+  const head = document.createElement('div'); head.className = 'sheet-head';
+  head.innerHTML = '<span>' + title + '</span><button class="icon-btn sheet-x" aria-label="Close">' +
+    '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>';
+  const body = document.createElement('div'); body.className = 'sheet-body';
+  panel.appendChild(head); panel.appendChild(body);
+  wrap.appendChild(scrim); wrap.appendChild(panel);
+  root.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add('open'));
+  const close = () => { wrap.classList.remove('open'); setTimeout(() => { root.innerHTML = ''; }, 260); };
+  scrim.onclick = close; head.querySelector('.sheet-x').onclick = close;
+  buildBody(body, close);
+  return close;
+}
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+/* =========================================================
+   Rendering: Home
+   ========================================================= */
+const RING_C = 2 * Math.PI * 54;
+function renderHome() {
+  const s = State.settings;
+  const tr = todayRec();
+  const goal = malaGoal();
+  const inRound = malaCount(s.currentName);
+  const roundNo = roundNoFor(s.currentName);
+  const prog = clamp(inRound / goal, 0, 1);
+  const d = new Date();
+  const dateStr = d.toLocaleDateString(uiLang === 'en' ? 'en-IN' : (uiLang === 'gu' ? 'gu-IN' : 'hi-IN'),
+    { weekday: 'long', day: 'numeric', month: 'long' });
+
+  $('#home-date').textContent = dateStr;
+  $('#home-name').textContent = nameText(s.currentName, scriptOfCurrent());
+
+  const ring = $('#ring-prog');
+  ring.style.strokeDasharray = RING_C;
+  ring.style.strokeDashoffset = RING_C * (1 - prog);
+  $('#ring-count').textContent = fmtNum(inRound);
+  $('#ring-goal').textContent = '/ ' + fmtNum(goal);
+  $('#home-round').textContent = t('round') + ' ' + roundNo;
+
+  $('#stat-today').textContent = fmtNum(tr.count);
+  $('#stat-streak').textContent = fmtNum(computeStreak());
+  $('#stat-life').textContent = fmtNum(lifetimeCount());
+
+  const beginLabel = tr.count > 0 ? t('resume') : t('begin');
+  $('#begin-label').textContent = beginLabel;
+
+  const vs = VERSES[uiLang] || VERSES.en;
+  $('#verse').textContent = vs[dayOfYear() % vs.length];
+}
+
+/* =========================================================
+   Rendering: Progress
+   ========================================================= */
+function renderProgress() {
+  $('#pr-lifetime').textContent = fmtNum(lifetimeCount());
+  $('#pr-streak').textContent = fmtNum(computeStreak());
+  $('#pr-longest').textContent = fmtNum(longestStreak());
+
+  // heatmap: last 12 weeks, columns of 7, today at bottom of last column
+  const grid = $('#heatmap'); grid.innerHTML = '';
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const start = addDays(today, -83);
+  const startSun = addDays(start, -start.getDay());
+  let cursor = new Date(startSun);
+  let max = 1;
+  Object.values(State.days).forEach(d => { max = Math.max(max, d.count || 0); });
+  const cells = [];
+  while (cursor <= today) {
+    const k = dateKey(cursor);
+    const rec = State.days[k];
+    const c = rec ? (rec.count || 0) : 0;
+    cells.push({ k, c, future: false });
+    cursor = addDays(cursor, 1);
+  }
+  // pad to whole weeks
+  while (cells.length % 7 !== 0) cells.push({ k: '', c: 0, future: true });
+  const weeks = cells.length / 7;
+  const frag = document.createDocumentFragment();
+  for (let w = 0; w < weeks; w++) {
+    const col = document.createElement('div'); col.className = 'hm-col';
+    for (let r = 0; r < 7; r++) {
+      const cell = cells[w * 7 + r];
+      const el = document.createElement('div');
+      el.className = 'hm-cell';
+      if (!cell || cell.future) { el.classList.add('hm-empty'); }
+      else {
+        const lvl = cell.c === 0 ? 0 : clamp(Math.ceil((cell.c / max) * 4), 1, 4);
+        el.dataset.lvl = lvl;
+        el.title = cell.k + ': ' + cell.c;
+      }
+      col.appendChild(el);
+    }
+    frag.appendChild(col);
+  }
+  grid.appendChild(frag);
+
+  // by-name breakdown
+  const totals = {};
+  Object.values(State.days).forEach(d => {
+    Object.entries(d.byName || {}).forEach(([id, n]) => { totals[id] = (totals[id] || 0) + n; });
+  });
+  const list = $('#byname'); list.innerHTML = '';
+  const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  if (!entries.length) {
+    list.innerHTML = '<div class="muted small">' + t('noData') + '</div>';
+  } else {
+    const top = entries[0][1];
+    entries.forEach(([id, n]) => {
+      const row = document.createElement('div'); row.className = 'bn-row';
+      row.innerHTML = '<span class="bn-name">' + nameText(id, scriptOfCurrent()) + '</span>' +
+        '<span class="bn-bar"><i style="width:' + Math.round((n / top) * 100) + '%"></i></span>' +
+        '<span class="bn-num">' + fmtNum(n) + '</span>';
+      list.appendChild(row);
+    });
+  }
+
+  // malas: totalled per name, so the card stays short however long you practise
+  const mlist = $('#malas'); mlist.innerHTML = '';
+  const goalNow = malaGoal();
+  const groups = {};
+  State.malas.forEach(m => {
+    const g = groups[m.nameId] || (groups[m.nameId] = { nameId: m.nameId, done: 0, total: 0, open: null });
+    g.total += (m.count || 0);          // all-time japs for this name, part-way malas included
+    if (m.status === 'done') g.done++;
+    else if (!g.open || (m.count || 0) > (g.open.count || 0)) g.open = m;
+  });
+  const malaGroups = Object.values(groups).sort((a, b) => (b.total - a.total) || (b.done - a.done));
+  if (!malaGroups.length) {
+    mlist.innerHTML = '<div class="muted small">' + t('noMalas') + '</div>';
+  } else {
+    malaGroups.forEach(g => {
+      const row = document.createElement('div'); row.className = 'mala-row';
+      const line = document.createElement('div'); line.className = 'mala-line';
+      let meta = fmtNum(g.total) + ' ' + (g.total === 1 ? t('nameOne') : t('nameMany'));
+      if (g.done > 0) {
+        meta = fmtNum(g.done) + ' ' + (g.done === 1 ? t('malaOne') : t('malaMany')) + ' \u00B7 ' + meta;
+      }
+      line.innerHTML = '<span class="mala-name">' + nameText(g.nameId, scriptOfCurrent()) + '</span>' +
+        '<span class="mala-meta">' + meta + '</span>';
+      row.appendChild(line);
+      if (g.open) {
+        const sub = document.createElement('div'); sub.className = 'mala-sub';
+        sub.textContent = t('inProgress') + ' \u00B7 ' + fmtNum(g.open.count || 0) + ' / ' + fmtNum(goalNow);
+        row.appendChild(sub);
+      }
+      mlist.appendChild(row);
+    });
+  }
+}
+
+/* =========================================================
+   Rendering: Settings
+   ========================================================= */
+function segRow(options, current, onPick) {
+  const wrap = document.createElement('div'); wrap.className = 'seg';
+  options.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'seg-btn' + (o.value === current ? ' on' : '');
+    b.textContent = o.label;
+    b.onclick = () => { Haptics.tap(); onPick(o.value); };
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+function hintEl(text) {
+  const h = document.createElement('div'); h.className = 'muted small hint'; h.textContent = text;
+  return h;
+}
+function switchRow(label, value, onChange, hintText) {
+  const row = document.createElement('div'); row.className = 'set-row' + (hintText ? ' has-hint' : '');
+  const line = document.createElement('div'); line.className = 'row-line';
+  const l = document.createElement('span'); l.className = 'set-label'; l.textContent = label;
+  const sw = document.createElement('button');
+  sw.className = 'switch' + (value ? ' on' : ''); sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(value));
+  sw.innerHTML = '<i></i>';
+  sw.onclick = () => { Haptics.tap(); onChange(!value); };
+  line.appendChild(l); line.appendChild(sw);
+  row.appendChild(line);
+  if (hintText) row.appendChild(hintEl(hintText));
+  return row;
+}
+function fieldRow(label, control, hintText) {
+  const row = document.createElement('div'); row.className = 'set-row col';
+  const l = document.createElement('span'); l.className = 'set-label'; l.textContent = label;
+  row.appendChild(l); row.appendChild(control);
+  if (hintText) row.appendChild(hintEl(hintText));
+  return row;
+}
+function cardSection(title) {
+  const s = document.createElement('div'); s.className = 'card';
+  if (title) { const h = document.createElement('div'); h.className = 'card-title'; h.textContent = title; s.appendChild(h); }
+  return s;
+}
+
+function renderSettings() {
+  const s = State.settings;
+  const root = $('#settings-body');
+  root.innerHTML = '';
+
+  // Practice
+  const c1 = cardSection(t('practice'));
+  c1.appendChild(fieldRow(t('script'), segRow(
+    WRITING_LANGS.map(w => ({ value: w.id, label: w.label[uiLang] || w.label.en })),
+    s.writingLang, async v => { await persistSetting('writingLang', v); renderSettings(); }), t('scriptHint')));
+
+  c1.appendChild(fieldRow(t('currentName'), (() => {
+    const b = document.createElement('button'); b.className = 'pill-btn';
+    b.innerHTML = '<span>' + nameText(s.currentName, scriptOfCurrent()) + '</span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    b.onclick = () => openNamePicker();
+    return b;
+  })()));
+
+  c1.appendChild(fieldRow(t('dailyGoal'), (() => {
+    const b = document.createElement('button'); b.className = 'pill-btn';
+    b.innerHTML = '<span>' + fmtNum(s.dailyGoal) + '</span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    b.onclick = () => openGoalSheet();
+    return b;
+  })()));
+
+  c1.appendChild(switchRow(t('autoComplete'), s.autoComplete, async v => { await persistSetting('autoComplete', v); renderSettings(); }, t('autoCompleteHint')));
+  c1.appendChild(switchRow(t('rotateNames'), s.rotateNames, async v => { await persistSetting('rotateNames', v); renderSettings(); }));
+  c1.appendChild(switchRow(t('showGuide'), s.guide, async v => { await persistSetting('guide', v); Ink.rebuild(); renderSettings(); }, t('guideOffHint')));
+  root.appendChild(c1);
+
+  // Feel
+  const c2 = cardSection(t('feel'));
+  c2.appendChild(switchRow(t('vibration'), s.haptics, async v => { await persistSetting('haptics', v); Haptics.tap(); renderSettings(); }));
+  const intRow = document.createElement('div'); intRow.className = 'set-row col';
+  intRow.innerHTML = '<span class="set-label">' + t('intensity') + '</span>';
+  const range = document.createElement('input');
+  range.type = 'range'; range.min = '0.4'; range.max = '1.6'; range.step = '0.1'; range.value = String(s.hapticIntensity);
+  range.className = 'range';
+  range.oninput = () => { State.settings.hapticIntensity = parseFloat(range.value); };
+  range.onchange = async () => { await persistSetting('hapticIntensity', parseFloat(range.value)); Haptics.complete(); };
+  intRow.appendChild(range);
+  c2.appendChild(intRow);
+  c2.appendChild(switchRow(t('sound'), s.sound, async v => { await persistSetting('sound', v); if (v) Sound.chime(); renderSettings(); }));
+  c2.appendChild(fieldRow(t('theme'), segRow(
+    [{ value: 'light', label: t('light') }, { value: 'dark', label: t('dark') }],
+    s.theme, async v => { await persistSetting('theme', v); applyTheme(); Ink.refresh(); renderSettings(); })));
+  root.appendChild(c2);
+
+  // App language
+  const c3 = cardSection(t('interfaceLang'));
+  c3.appendChild(segRow(UI_LANGS.map(u => ({ value: u.id, label: u.label })), s.uiLang,
+    async v => { await persistSetting('uiLang', v); uiLang = v; applyI18n(); renderSettings(); }));
+  root.appendChild(c3);
+
+  // Custom names
+  const c4 = cardSection(t('customNames'));
+  State.custom.forEach(cn => {
+    const row = document.createElement('div'); row.className = 'set-row';
+    row.innerHTML = '<span>' + cn.text + '</span>';
+    const del = document.createElement('button'); del.className = 'icon-btn';
+    del.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 7h12M9 7V5h6v2M8 7l1 12h6l1-12" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    del.onclick = async () => { await DB.del('names', cn.id); State.custom = State.custom.filter(x => x.id !== cn.id); renderSettings(); toast(t('delete')); };
+    row.appendChild(del); c4.appendChild(row);
+  });
+  const addBtn = document.createElement('button'); addBtn.className = 'ghost-btn';
+  addBtn.textContent = '+ ' + t('addName');
+  addBtn.onclick = openAddName;
+  c4.appendChild(addBtn);
+  root.appendChild(c4);
+
+  // Data
+  const c5 = cardSection(t('dataSection'));
+  const reset = document.createElement('button'); reset.className = 'ghost-btn danger';
+  reset.textContent = t('reset');
+  reset.onclick = async () => {
+    if (!confirm(t('resetConfirm'))) return;
+    await DB.clear('days'); await DB.clear('malas');
+    State.days = {}; State.malas = [];
+    renderSettings(); renderHome(); renderProgress();
+    toast(t('reset'));
+  };
+  c5.appendChild(reset);
+  const ab = document.createElement('div'); ab.className = 'about';
+  ab.innerHTML = '<div class="about-title">' + t('appName') + '</div><div class="muted small">' + t('aboutText') + '</div>';
+  c5.appendChild(ab);
+  root.appendChild(c5);
+}
+
+/* ---------- name picker ---------- */
+function openNamePicker() {
+  sheet(t('nameSection'), (body, close) => {
+    const grid = document.createElement('div'); grid.className = 'name-grid';
+    allNames().forEach(n => {
+      const b = document.createElement('button');
+      b.className = 'name-chip' + (n.id === State.settings.currentName ? ' on' : '');
+      b.textContent = n[scriptOfCurrent()] || n.roman;
+      b.onclick = async () => {
+        Haptics.tap();
+        await changeName(n.id);
+        renderHome(); renderSettings();
+        close();
+      };
+      grid.appendChild(b);
+    });
+    body.appendChild(grid);
+  });
+}
+function openAddName() {
+  sheet(t('addName'), (body, close) => {
+    const inp = document.createElement('input');
+    inp.className = 'text-input'; inp.placeholder = t('namePlaceholder'); inp.maxLength = 40;
+    const row = document.createElement('div'); row.className = 'sheet-actions';
+    const cancel = document.createElement('button'); cancel.className = 'ghost-btn'; cancel.textContent = t('cancel');
+    const add = document.createElement('button'); add.className = 'primary-btn'; add.textContent = t('add');
+    cancel.onclick = close;
+    add.onclick = async () => {
+      const text = inp.value.trim();
+      if (!text) return;
+      const rec = { id: uid(), text, custom: true };
+      await DB.put('names', rec); State.custom.push(rec);
+      renderSettings(); close(); toast(t('add'));
+    };
+    row.appendChild(cancel); row.appendChild(add);
+    body.appendChild(inp); body.appendChild(row);
+    setTimeout(() => inp.focus(), 120);
+  });
+}
+function openGoalSheet() {
+  sheet(t('dailyGoal'), (body, close) => {
+    const grid = document.createElement('div'); grid.className = 'name-grid';
+    [11, 27, 54, 108, 1008].forEach(n => {
+      const b = document.createElement('button');
+      b.className = 'name-chip' + (State.settings.dailyGoal === n ? ' on' : '');
+      b.textContent = String(n);
+      b.onclick = async () => { Haptics.tap(); await persistSetting('dailyGoal', n); renderHome(); renderSettings(); close(); };
+      grid.appendChild(b);
+    });
+    body.appendChild(grid);
+    const inp = document.createElement('input');
+    inp.className = 'text-input'; inp.type = 'number'; inp.inputMode = 'numeric';
+    inp.min = '1'; inp.max = '100000';
+    inp.placeholder = t('goalPlaceholder'); inp.value = String(State.settings.dailyGoal);
+    body.appendChild(inp);
+    const row = document.createElement('div'); row.className = 'sheet-actions';
+    const cancel = document.createElement('button'); cancel.className = 'ghost-btn'; cancel.textContent = t('cancel');
+    const save = document.createElement('button'); save.className = 'primary-btn'; save.textContent = t('save');
+    cancel.onclick = close;
+    const commit = async () => {
+      const v = clamp(parseInt(inp.value, 10) || 1, 1, 100000);
+      await persistSetting('dailyGoal', v);
+      renderHome(); renderSettings(); close();
+      toast(t('dailyGoal') + ' \u00B7 ' + fmtNum(v));
+    };
+    save.onclick = commit;
+    inp.onkeydown = e => { if (e.key === 'Enter') commit(); };
+    row.appendChild(cancel); row.appendChild(save);
+    body.appendChild(row);
+  });
+}
+
+/* =========================================================
+   Write screen
+   ========================================================= */
+let autoTimer = null;
+const AUTO_LINE_MS = 400;
+function autoLineEl() { return $('#auto-line'); }
+function showAutoLine(duration) {
+  const el = autoLineEl(); if (!el) return;
+  el.style.transition = 'none';
+  el.style.width = '0';
+  el.style.opacity = '1';
+  void el.offsetWidth;                       // force reflow so the width animates
+  el.style.transition = 'width ' + duration + 'ms linear';
+  el.style.width = '100%';
+}
+function hideAutoLine() {
+  const el = autoLineEl(); if (!el) return;
+  el.style.transition = 'none';
+  el.style.width = '0';
+  el.style.opacity = '0';
+}
+function cancelAuto() {
+  clearTimeout(autoTimer);
+  hideAutoLine();
+}
+function armAuto(delay, withLine) {
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => { hideAutoLine(); if (State.writing.active) completeJap(); }, delay);
+  if (withLine) showAutoLine(delay); else hideAutoLine();
+}
+// Auto-finish: measured against the faint guide when it is shown; otherwise a
+// pause after the last stroke, its length adapted to how fast the user writes.
+function scheduleAutoComplete() {
+  if (!State.settings.autoComplete || !State.writing.active) return;
+  if (Ink.strokeCount() < 1) return;
+  if (Ink.hasGuideMask()) {
+    if (Ink.coverage() >= 0.66) armAuto(AUTO_LINE_MS, false);
+    else cancelAuto();
+  } else {
+    armAuto(Ink.pauseSuggestion(), true);
+  }
+}
+/* ---------- mala bead strip ---------- */
+let malaTx = 0;
+function buildMala() {
+  const track = $('#mala-track');
+  const n = Math.min(malaGoal(), 108);
+  track.innerHTML = '';
+  for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.className = 'bead'; track.appendChild(d); }
+}
+function updateMala() {
+  const track = $('#mala-track'), strip = $('#mala-strip');
+  if (!track || !strip) return;
+  const n = Math.min(malaGoal(), 108);
+  if (track.children.length !== n) buildMala();
+  const kids = track.children;
+  if (!kids.length) return;
+  const pitch = kids.length >= 2 ? (kids[1].offsetLeft - kids[0].offsetLeft) : 24;
+  const count = malaCount(State.writing.nameId || State.settings.currentName);
+  const a = ((count % n) + n) % n;
+  for (let i = 0; i < kids.length; i++) {
+    kids[i].classList.toggle('active', i === a);
+    kids[i].classList.toggle('done', i < a);
+  }
+  malaTx = -(pitch / 2 + a * pitch);
+  track.style.transform = 'translateX(' + malaTx + 'px)';
+  strip.classList.toggle('overflow', track.scrollWidth > strip.clientWidth + 4);
+}
+function initMalaStrip() {
+  const strip = $('#mala-strip'), track = $('#mala-track');
+  if (!strip || !track) return;
+  let drag = null;
+  strip.addEventListener('pointerdown', e => {
+    if (!State.writing.active) return;
+    strip.setPointerCapture && strip.setPointerCapture(e.pointerId);
+    drag = { x0: e.clientX, dx: 0 };
+    track.style.transition = 'none';
+  });
+  strip.addEventListener('pointermove', e => {
+    if (!drag) return;
+    drag.dx = e.clientX - drag.x0;
+    track.style.transform = 'translateX(' + (malaTx + drag.dx * 0.65) + 'px)';
+  });
+  const finish = () => {
+    if (!drag) return;
+    drag = null;
+    track.style.transition = '';
+    countBead();   // a tap or a slide each count one jap
+    updateMala();  // then snap forward, or spring back
+  };
+  strip.addEventListener('pointerup', finish);
+  strip.addEventListener('pointercancel', () => {
+    if (!drag) return;
+    drag = null; track.style.transition = ''; updateMala();
+  });
+}
+function openWrite() {
+  cancelAuto();
+  State.writing.active = true;
+  State.writing.strokes = 0;
+  State.writing.sessionCount = 0;
+  State.writing.startedAt = Date.now();
+  const s = State.settings;
+  State.writing.nameId = s.currentName;
+  State.writing.script = scriptOfCurrent();
+  Sound.warm();
+  updateWriteChrome();
+  Ink.clear();
+  Ink.setGuide(nameText(State.writing.nameId, State.writing.script));
+  $('#screen-write').classList.add('active');
+  Router.current = 'write';
+  setTimeout(() => Ink.resize(), 30);
+}
+function updateWriteChrome() {
+  const w = State.writing;
+  const target = malaGoal();
+  const inRound = malaCount(w.nameId);
+  const roundNo = roundNoFor(w.nameId);
+  $('#w-name').textContent = nameText(w.nameId, w.script);
+  $('#w-lang').textContent = (WRITING_LANGS.find(x => x.script === w.script) || {}).label ? writingLang().label[uiLang] || writingLang().label.en : '';
+  $('#w-round').textContent = t('round') + ' ' + roundNo;
+  $('#w-count').textContent = fmtNum(inRound);
+  $('#w-target').textContent = '/ ' + fmtNum(target);
+  updateMala();
+}
+function nextName() {
+  const list = allNames();
+  const i = list.findIndex(n => n.id === State.writing.nameId);
+  return list[(i + 1) % list.length].id;
+}
+function recordJap() {
+  const w = State.writing;
+  w.sessionCount++;
+  bumpDay(w.nameId);
+  const goal = malaGoal();
+  const m = ensureMala(w.nameId);
+  m.count++;
+  let malaDone = false;
+  if (m.count >= goal) { m.status = 'done'; m.endedAt = Date.now(); m.goal = goal; malaDone = true; }
+  DB.put('malas', m);
+  return { malaDone, goal };
+}
+function advanceCard() {
+  const w = State.writing;
+  if (State.settings.rotateNames) w.nameId = nextName();
+  Ink.clear();
+  Ink.setGuide(nameText(w.nameId, w.script));
+  updateWriteChrome();
+  renderHome();
+}
+let beadLock = 0;
+// A tap or slide on the mala beads counts one jap (for those who don't write).
+function countBead() {
+  if (!State.writing.active) return;
+  const now = performance.now();
+  if (now - beadLock < 170) return;
+  beadLock = now;
+  cancelAuto();
+  const { malaDone, goal } = recordJap();
+  Haptics.bead(); Sound.bead();
+  const card = $('#jap-card'), flash = $('#card-flash');
+  card.classList.add('flash'); flash.classList.add('on');
+  setTimeout(() => { card.classList.remove('flash'); flash.classList.remove('on'); }, 240);
+  if (malaDone) { Haptics.mala(); Sound.bell(); showMalaBanner(goal); }
+  advanceCard();
+}
+function completeJap() {
+  if (!State.writing.active) return;
+  cancelAuto();
+  State.writing.active = false;
+  const card = $('#jap-card');
+  const { malaDone, goal } = recordJap();
+  Haptics.complete(); Sound.chime();
+  card.classList.add('flash');
+  const flash = $('#card-flash'); flash.classList.add('on');
+
+  setTimeout(() => {
+    card.classList.add('turn');
+  }, 90);
+
+  setTimeout(() => {
+    flash.classList.remove('on');
+    if (malaDone) { Haptics.mala(); Sound.bell(); showMalaBanner(goal); }
+    advanceCard();
+  }, 340);
+
+  setTimeout(() => {
+    card.classList.remove('turn', 'flash');
+    State.writing.active = true;
+  }, 720);
+}
+function showMalaBanner(n) {
+  const b = document.createElement('div');
+  b.className = 'mala-banner';
+  b.textContent = t('malaComplete') + ' \u00B7 ' + fmtNum(n);
+  $('#screen-write').appendChild(b);
+  requestAnimationFrame(() => b.classList.add('on'));
+  setTimeout(() => { b.classList.remove('on'); setTimeout(() => b.remove(), 400); }, 1900);
+}
+function exitWrite() {
+  cancelAuto();
+  const w = State.writing;
+  const dur = Math.round((Date.now() - w.startedAt) / 1000);
+  State.writing.active = false;
+  if (w.sessionCount > 0) addSessionSeconds(dur);
+  $('#screen-write').classList.remove('active');
+  Router.current = 'home';
+  renderHome();
+  if (w.sessionCount > 0) showSummary(w.sessionCount, dur);
+  else Router.go('home');
+}
+function showSummary(count, dur) {
+  const mins = Math.floor(dur / 60), secs = dur % 60;
+  const durStr = mins > 0 ? (mins + 'm ' + pad2(secs) + 's') : (secs + 's');
+  sheet(t('session'), (body, close) => {
+    const grid = document.createElement('div'); grid.className = 'summary';
+    grid.innerHTML =
+      '<div class="sum-item"><b>' + fmtNum(count) + '</b><span>' + t('namesCompleted') + '</span></div>' +
+      '<div class="sum-item"><b>' + durStr + '</b><span>' + t('duration') + '</span></div>';
+    body.appendChild(grid);
+    const row = document.createElement('div'); row.className = 'sheet-actions';
+    const home = document.createElement('button'); home.className = 'ghost-btn'; home.textContent = t('finish');
+    const cont = document.createElement('button'); cont.className = 'primary-btn'; cont.textContent = t('continueBtn');
+    home.onclick = () => { close(); Router.go('home'); };
+    cont.onclick = () => { close(); openWrite(); };
+    row.appendChild(home); row.appendChild(cont);
+    body.appendChild(row);
+  });
+}
+
+/* =========================================================
+   Theme + i18n application
+   ========================================================= */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', State.settings.theme || 'light');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', State.settings.theme === 'dark' ? '#14110F' : '#F7F1E6');
+}
+function applyI18n() {
+  document.documentElement.setAttribute('lang', uiLang);
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+}
+
+/* =========================================================
+   Onboarding
+   ========================================================= */
+function runOnboarding() {
+  const wrap = document.createElement('div'); wrap.className = 'onboard';
+  let step = 0;
+  const draw = () => {
+    wrap.innerHTML = '';
+    const card = document.createElement('div'); card.className = 'ob-card';
+    if (step === 0) {
+      card.innerHTML = '<div class="ob-om">\u0950</div><h2>' + t('onboard1Title') + '</h2><p>' + t('onboard1Text') + '</p>';
+    } else if (step === 1) {
+      card.innerHTML = '<h2>' + t('onboard2Title') + '</h2>';
+      card.appendChild(segRow(WRITING_LANGS.map(w => ({ value: w.id, label: w.label[uiLang] || w.label.en })),
+        State.settings.writingLang, v => { State.settings.writingLang = v; draw(); }));
+      const h = document.createElement('p'); h.className = 'muted small'; h.textContent = t('scriptHint');
+      card.appendChild(h);
+    } else {
+      card.innerHTML = '<h2>' + t('onboard3Title') + '</h2><p class="muted small">' + t('onboard3Text') + '</p>';
+      const grid = document.createElement('div'); grid.className = 'name-grid';
+      NAMES.forEach(n => {
+        const b = document.createElement('button');
+        b.className = 'name-chip' + (n.id === State.settings.currentName ? ' on' : '');
+        b.textContent = n[scriptOfCurrent()] || n.roman;
+        b.onclick = () => { State.settings.currentName = n.id; draw(); };
+        grid.appendChild(b);
+      });
+      card.appendChild(grid);
+      card.appendChild(fieldRow(t('goalLabel'), segRow(
+        [{ value: 11, label: '11' }, { value: 27, label: '27' }, { value: 54, label: '54' }, { value: 108, label: '108' }],
+        State.settings.dailyGoal, v => { State.settings.dailyGoal = v; draw(); })));
+    }
+    const row = document.createElement('div'); row.className = 'ob-actions';
+    if (step > 0) {
+      const back = document.createElement('button'); back.className = 'ghost-btn'; back.textContent = t('cancel');
+      back.onclick = () => { step--; draw(); }; row.appendChild(back);
+    }
+    const next = document.createElement('button'); next.className = 'primary-btn';
+    next.textContent = step < 2 ? t('continueBtn') : t('start');
+    next.onclick = async () => {
+      if (step < 2) { step++; draw(); return; }
+      State.settings.onboarded = true;
+      await persistSetting('writingLang', State.settings.writingLang);
+      await persistSetting('currentName', State.settings.currentName);
+      await persistSetting('dailyGoal', State.settings.dailyGoal);
+      await persistSetting('onboarded', true);
+      wrap.classList.remove('open');
+      setTimeout(() => wrap.remove(), 300);
+      renderHome();
+    };
+    row.appendChild(next);
+    card.appendChild(row);
+    wrap.appendChild(card);
+  };
+  draw();
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add('open'));
+}
+
+/* =========================================================
+   Init
+   ========================================================= */
+async function init() {
+  await loadState();
+  applyTheme();
+  applyI18n();
+  Ink.init($('#ink'));
+  Ink.onStrokeStart(() => { cancelAuto(); });
+  buildMala();
+  Ink.onStrokeEnd(() => { scheduleAutoComplete(); });
+
+  // nav
+  $$('.nav-btn').forEach(b => b.onclick = () => { Haptics.tap(); Router.go(b.dataset.nav); });
+  $('#begin-btn').onclick = () => { Haptics.tap(); openWrite(); };
+  $('#w-back').onclick = exitWrite;
+  initMalaStrip();
+  $('#w-name-wrap').onclick = () => {
+    sheet(t('nameSection'), (body, close) => {
+      const grid = document.createElement('div'); grid.className = 'name-grid';
+      allNames().forEach(n => {
+        const b = document.createElement('button');
+        b.className = 'name-chip' + (n.id === State.writing.nameId ? ' on' : '');
+        b.textContent = n[scriptOfCurrent()] || n.roman;
+        b.onclick = async () => {
+          Haptics.tap();
+          await changeName(n.id);
+          Ink.clear(); Ink.setGuide(nameText(n.id, State.writing.script)); updateWriteChrome();
+          close();
+        };
+        grid.appendChild(b);
+      });
+      body.appendChild(grid);
+    });
+  };
+
+  // keyboard shortcut for Done (desktop testing)
+  document.addEventListener('keydown', e => {
+    if (Router.current === 'write' && (e.key === 'Enter')) completeJap();
+  });
+
+  // handle back from write via hash? simple: browser back closes write
+  window.addEventListener('popstate', () => { if (Router.current === 'write') exitWrite(); });
+
+  renderHome();
+  renderSettings();
+  Router.go('home');
+  if (!State.settings.onboarded) runOnboarding();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
