@@ -45,39 +45,6 @@ Many devotional apps on the app stores are cluttered with commercial ads, popups
 
 ---
 
-## 🚀 How to Host on GitHub Pages (Free Web Hosting)
-
-1. **Upload Files**:
-   - Ensure all files (`index.html`, `manifest.json`, `sw.js`, `robots.txt`, `sitemap.xml`, and the `icons/` folder) are in your GitHub repository's main branch.
-2. **Enable Pages**:
-   - In your repository, go to **Settings** ➔ **Pages** (in the left sidebar).
-   - Under **Build and deployment > Branch**, select **`main`** and folder **`/ (root)`**.
-   - Click **Save**.
-3. **Done!** Your live web app will be published at:
-   `https://<your-username>.github.io/<repository-name>/`
-
----
-
-## 🔍 How to Make This App Show Up in Google Search
-
-This repository already includes full **SEO (Search Engine Optimization)** meta tags, **Schema.org structured data**, `robots.txt`, and `sitemap.xml`.
-
-To get Google to index your live link within 24–48 hours:
-
-1. **Open Google Search Console**:
-   - Visit [Google Search Console](https://search.google.com/search-console).
-2. **Add Property**:
-   - Click **Add property** and enter your live website URL (e.g. `https://<your-username>.github.io/<repository-name>/`).
-3. **Submit Sitemap**:
-   - Go to **Sitemaps** on the left menu.
-   - Enter `sitemap.xml` and click **Submit**.
-4. **Request Indexing**:
-   - Paste your URL in the top search bar ("Inspect any URL").
-   - Click **"Request Indexing"**.
-
-Googlebot will crawl your page and index it for searches like *"Likhit Naam Jap"*, *"free ad-free naam jap app"*, *"ram naam jap online"*, etc.
-
----
 
 ## 📄 License
 This project is dedicated to the public for spiritual practice. Open source and free for everyone.
